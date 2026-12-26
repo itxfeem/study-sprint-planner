@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Sprint Planner — spaced repetition, Pomodoro &amp; exam countdown</title>
+<meta name="description" content="Free offline study planner for university students: subjects and topics, SM-2 spaced repetition, Pomodoro timer, daily plan generator, GPA target calculator. No account, data stays in your browser.">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <div class="brand"><span aria-hidden="true">🎓</span>
+    <div><h1>Study Sprint Planner</h1><p>Spaced repetition · Pomodoro · exam countdown — offline, no account</p></div>
+  </div>
+  <div class="top-actions">
+    <button id="btn-sample" type="button">Load sample semester</button>
+    <button id="btn-theme" type="button" aria-pressed="false">🌙 Dark</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="stats" aria-label="Your study at a glance">
+    <article class="stat"><span class="stat-label">Nearest exam</span><strong id="stat-exam">—</strong><span id="stat-exam-sub" class="muted"></span></article>
+    <article class="stat"><span class="stat-label">Study streak</span><strong id="stat-streak">0 days</strong><span class="muted">keep it alive today</span></article>
+    <article class="stat"><span class="stat-label">Studied today</span><strong id="stat-today">0 min</strong><span id="stat-goal" class="muted"></span></article>
+    <article class="stat"><span class="stat-label">Reviews due</span><strong id="stat-due">0</strong><span class="muted">due today or overdue</span></article>
+  </section>
+
+  <div class="grid">
+    <section class="card print-area" aria-labelledby="plan-h">
+      <h2 id="plan-h">📅 Today's sprint plan</h2>
+      <p class="muted">Balances overdue reviews, weak subjects and exam deadlines inside the hours you actually have.</p>
+      <form id="plan-form" class="inline-form">
+        <label>Available hours <input id="plan-hours" type="number" min="0.5" max="16" step="0.5" value="4" required></label>
+        <button type="submit" class="primary">Generate plan</button>
+        <button type="button" id="btn-print">🖨 Print plan</button>
+      </form>
+      <ol id="plan-list" class="plan-list"></ol>
+      <p id="plan-empty" class="muted">Add subjects and topics below — or load the sample semester — then generate your plan.</p>
+    </section>
+
+    <section class="card" aria-labelledby="pomo-h">
+      <h2 id="pomo-h">🍅 Pomodoro focus timer</h2>
+      <div class="timer" role="timer" aria-live="off">
+        <span id="timer-mode" class="badge">Focus</span>
+        <div id="timer-display" class="timer-display">25:00</div>
+        <div class="progress" aria-hidden="true"><div id="timer-bar"></div></div>
+        <p id="timer-status" class="muted" aria-live="polite">Ready when you are.</p>
+      </div>
+      <form id="pomo-form" class="inline-form">
+        <label>Focus (min) <input id="pomo-focus" type="number" min="5" max="120" value="25"></label>
+        <label>Break (min) <input id="pomo-break" type="number" min="1" max="60" value="5"></label>
+        <label>Subject <select id="pomo-subject"><option value="">General study</option></select></label>
+      </form>
+      <div class="row">
+        <button id="timer-start" type="button" class="primary">▶ Start focus</button>
+        <button id="timer-pause" type="button" disabled>⏸ Pause</button>
+        <button id="timer-reset" type="button">↺ Reset</button>
+      </div>
+      <h3>Session log</h3>
+      <form id="log-form" class="inline-form">
+        <label>Minutes studied <input id="log-minutes" type="number" min="1" max="1440" placeholder="45" required></label>
+        <button type="submit">Log manually</button>
+      </form>
+      <ul id="session-list" class="compact-list"></ul>
+    </section>
+
+    <section class="card wide" aria-labelledby="subjects-h">
+      <h2 id="subjects-h">📚 Subjects &amp; topics</h2>
+      <form id="subject-form" class="form-grid" novalidate>
+        <label>Subject name *<input id="sub-name" required maxlength="120" placeholder="Quantum Mechanics II"></label>
+        <label>Code <input id="sub-code" maxlength="20" placeholder="PHY-701"></label>
+        <label>Exam date <input id="sub-exam" type="date"></label>
+        <label>Credit hours <input id="sub-credits" type="number" min="0" max="6" step="0.5" value="3"></label>
+        <label>Confidence (1–5) <input id="sub-confidence" type="number" min="1" max="5" value="3"></label>
+        <label>Colour <input id="sub-color" type="color" value="#2563eb"></label>
+        <button type="submit" class="primary">Add subject</button>
+        <p class="error" id="subject-error" role="alert"></p>
+      </form>
+      <form id="topic-form" class="form-grid" novalidate>
+        <label>Topic title *<input id="top-title" required maxlength="160" placeholder="WKB approximation"></label>
+        <label>Subject *<select id="top-subject" required></select></label>
+        <label>Difficulty (1–5) <input id="top-difficulty" type="number" min="1" max="5" value="3"></label>
+        <label>Est. minutes <input id="top-minutes" type="number" min="5" max="600" value="45"></label>
+        <button type="submit" class="primary">Add topic</button>
+        <p class="error" id="topic-error" role="alert"></p>
+      </form>
+      <div id="subject-list"></div>
+    </section>
+
+    <section class="card print-area" aria-labelledby="check-h">
+      <h2 id="check-h">✅ Revision checklist</h2>
+      <form id="check-form" class="inline-form">
+        <label class="grow">New item <input id="check-text" maxlength="200" placeholder="Solve 2024 past paper, Q3–Q5" required></label>
+        <button type="submit" class="primary">Add</button>
+      </form>
+      <ul id="check-list" class="check-list"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="stats-h">
+      <h2 id="stats-h">🔥 Consistency</h2>
+      <p class="muted">Last 12 weeks of logged study. Darker = more minutes.</p>
+      <div id="heatmap" class="heatmap" role="img" aria-label="Heatmap of study minutes over the last 12 weeks"></div>
+      <div class="legend muted"><span>Less</span><i class="lvl0"></i><i class="lvl1"></i><i class="lvl2"></i><i class="lvl3"></i><i class="lvl4"></i><span>More</span></div>
+      <h3>This week</h3>
+      <div id="week-bars" class="week-bars"></div>
+    </section>
+
+    <section class="card wide" aria-labelledby="gpa-h">
+      <h2 id="gpa-h">🎯 GPA / grade target calculator</h2>
+      <p class="muted">Enter the percentage you realistically expect in each subject. Bands: A ≥85 (4.0), A− ≥80 (3.7), B+ ≥75 (3.3), B ≥70 (3.0), B− ≥65 (2.7), C+ ≥60 (2.3), C ≥55 (2.0), D ≥50 (1.0).</p>
+      <div id="gpa-rows"></div>
+      <form id="gpa-form" class="form-grid">
+        <label>Completed credit hours <input id="gpa-done-credits" type="number" min="0" max="300" value="90"></label>
+        <label>Current CGPA <input id="gpa-done-gpa" type="number" min="0" max="4" step="0.01" value="3.10"></label>
+        <label>Target CGPA <input id="gpa-target" type="number" min="0" max="4" step="0.01" value="3.30"></label>
+        <label>Remaining credit hours <input id="gpa-remaining" type="number" min="0" max="300" value="34"></label>
+      </form>
+      <div id="gpa-result" class="gpa-result" aria-live="polite"></div>
+    </section>
+
+    <section class="card wide" aria-labelledby="data-h">
+      <h2 id="data-h">💾 Your data</h2>
+      <p class="muted">Everything is stored only in this browser (<code>localStorage</code>). Export a JSON backup before switching devices; import validates and sanitises the file first.</p>
+      <div class="row">
+        <button id="btn-export" type="button" class="primary">⬇ Export JSON</button>
+        <label class="file-btn">⬆ Import JSON <input id="file-import" type="file" accept="application/json,.json" hidden></label>
+        <button id="btn-reset" type="button" class="danger">Reset all data</button>
+      </div>
+      <p id="data-status" class="muted" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+<footer><p>Built by Faheem, BS Physics student at GC University Lahore — for students who plan in sprints, not panic. MIT licensed; your data never leaves your device.</p></footer>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
